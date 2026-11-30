@@ -212,21 +212,8 @@ body {
 </head>
 <body>
 
-<!-- パスワード画面 -->
-<div id="passwordScreen">
-  <h2>パスワードを入力してください</h2>
-  <input type="password" id="passwordInput" placeholder="****/**/**">
-  <button onclick="checkPassword()">GO</button>
-  <p id="passwordError" style="color:#ff6666;margin-top:10px;display:none;">パスワードが違いますけども。</p>
-</div>
 
-<!-- 動画画面 -->
-<!-- 動画画面 -->
-<div id="videoScreen">
-  <video id="introVideo" autoplay muted playsinline>
-    <source src="op.mp4" type="video/mp4">
-  </video>
-</div>
+
 
 
 <div class="overlay"></div>
@@ -329,32 +316,6 @@ function showCalendar(){
   calendar.style.display='grid';
 }
 
-// パスワードチェック
-function checkPassword(){
-  const input = document.getElementById('passwordInput').value;
-  if(input === "20240710"){
-    document.getElementById('passwordScreen').style.display='none';
-    playVideo();
-  } else{
-    document.getElementById('passwordError').style.display='block';
-    document.getElementById('passwordInput').value='';
-  }
-}
-
-// 動画再生（透過WebM）
-function playVideo(){
-  const videoScreen = document.getElementById('videoScreen');
-  const video = document.getElementById('introVideo');
-
-  videoScreen.style.display='flex';
-  video.play();
-  video.loop = false; // ループさせない
-
-  video.onended = () => {
-    videoScreen.style.display='none';
-    showCalendar();
-  };
-}
 
 // モーダル開く
 function openModal(day,door){
@@ -388,6 +349,9 @@ function openModal(day,door){
 
 // モーダル閉じる
 function closeModal(){ document.getElementById('modal').style.display='none'; }
+
+// ページ読み込み時にカレンダーを表示
+showCalendar();
 </script>
 </body>
 </html>

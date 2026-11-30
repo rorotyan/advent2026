@@ -13,7 +13,7 @@ body {
   font-family: 'Patrick Hand', sans-serif;
   color: #fff;
   overflow-x: hidden;
-  background: url('images/background-night-city.jpg') no-repeat center center fixed;
+  background: url('images/2026haikei.jpg') no-repeat center center fixed;
   background-size: cover;
   position: relative;
 }
@@ -123,10 +123,14 @@ body {
 /* 扉ボタン */
 .door {
   background:#fff;
-  border-radius:8px;
+  border-radius:50%;
+  aspect-ratio: 1 / 1;
+  display:flex;
+  justify-content:center;
+  align-items:center;
   text-align:center;
   font-size:16px;
-  padding:15px 0;
+  padding:0;
   box-shadow:0 3px 0 #ccc;
   cursor:pointer;
   transition: transform 0.3s, background 0.3s;
@@ -137,8 +141,8 @@ body {
 
 /* 日付文字色 */
 .door.weekday { color: #000; }
-.door.saturday { color: #d32f2f; }
-.door.sunday { color: #1976d2; }
+.door.saturday { color: #1976d2; }
+.door.sunday { color: #d32f2f; }
 
 /* 扉開きアニメーション */
 .door.open::after {
@@ -206,7 +210,7 @@ body {
 
 @media (max-width:480px){
   .modal-content { font-size:16px; padding:20px; max-width:95%; }
-  .door { font-size:18px; padding:18px 0; }
+  .door { font-size:18px; padding:0; }
 }
 </style>
 </head>
@@ -234,7 +238,7 @@ body {
 
 <!-- BGM -->
 <audio id="bgm" loop>
-  <source src="bgm.mp3" type="audio/mpeg">
+  <source src="Christmas_Party!_2.mp3" type="audio/mpeg">
 </audio>
 
 <!-- 雪 -->
@@ -271,7 +275,7 @@ document.body.addEventListener('click', () => {
 }, { once: true });
 // メッセージ内容
 const messages = {
-1:{text:"びっくりした？<br>何か面白いことできないかなと思って、ちまちまこんなの用意してた。<br>ちょっとした楽しみにでもなったら嬉しいです。<br>ということで、1日目のプレゼントはこのカレンダーです。ちょっとずるかもこれ。25日分考えるのって大変なんだ。大目に見てください。"},
+1:{text:"今年は無いと思ったでしょう。<br>でもさ、去年あったのに今年無いの！？っていうのはさ！僕的にさ！？<br>ということで、去年と同じく。1日目のプレゼントはこのカレンダーです。今年の12月も大目に見ながら楽しんで貰えたら幸いです。"},
 2:{text:"2日目のプレゼントは、肩たたき券です。いいですか？肩たたき券です。昨日とどっちが驚いた？2日目でもうネタ切れ！？と思った？見てろよ、僕の肩たたきのテクニックを。"},
 3:{text:"3日目のプレゼントは、警告です。いやあ、ありがたいよね、警告。己の身を守る為には必要なものではないでしょうか。この先25日までの期間、2日目がそうであったように色んな券がアドベントカレンダーによってプレゼントされますが、使用するか否かは君次第です。いっぱいあるからって消費しないと…！なんて思わなくていい。なんとなくふと思い出した時にちょっとしたお遊び要素や話のタネになるくらいでいいよと。そういうお話です。"},
 4:{text:"4日目です。昨日の警告は憶えておりますでしょうか。今日のプレゼントはルンルン券です。なんだそれ。と思いましたか？僕も思ってるよ。早くも4日目でな。"},
@@ -302,30 +306,47 @@ const messages = {
 const today = new Date().getDate();
 const calendar = document.getElementById('calendar');
 
-// 扉生成
+// 扉生成（2026年12月・月曜日始まり）
 function showCalendar(){
+
+  // 2026年12月1日は火曜日
+  // 月曜日始まりなので最初に空白を1つ入れる
+  const firstDay = 1;
+
+  for(let i=0; i<firstDay; i++){
+    const empty = document.createElement('div');
+    calendar.appendChild(empty);
+  }
+
   for(let i=1;i<=25;i++){
     const door = document.createElement('div');
     door.className='door';
     door.textContent=i;
 
-    let weekday = (i-1) % 7;
-    if(weekday === 5) door.classList.add('sunday');
-    else if(weekday === 6) door.classList.add('saturday');
+    // 月曜日始まり
+    // 2026年12月1日は火曜日
+    const weekday = (i + 1) % 7;
+
+    if(weekday === 5) door.classList.add('saturday');
+    else if(weekday === 6) door.classList.add('sunday');
     else door.classList.add('weekday');
 
+    // 2026年12月の当日以降だけ開けられる
     const now = new Date();
-    const y = now.getFullYear();
-    const m = now.getMonth() + 1;
-    const d = now.getDate();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const targetDate = new Date(2026, 11, i);
 
-    let isLocked = false;
-    if (y === 2025 && m === 12) { isLocked = (i > d); }
-    if(isLocked) door.classList.add('locked');
-    else door.onclick = () => openModal(i, door);
+    let isLocked = targetDate > today;
+
+    if(isLocked){
+      door.classList.add('locked');
+    } else {
+      door.onclick = () => openModal(i, door);
+    }
 
     calendar.appendChild(door);
   }
+
   calendar.style.display='grid';
 }
 
